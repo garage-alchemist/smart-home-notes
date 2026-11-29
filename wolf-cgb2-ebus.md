@@ -322,6 +322,21 @@ Procedure used (one parameter at a time):
 3. Remove `--enablehex`, restart, read back again (the value survives).
 4. Check it on the BM-2 display at least once — here HG09/HG02/HG16 on the display matched the bus.
 
+## Two ebusd traps that silently froze sensors (29/11)
+
+- **`ebusctl reload` drops the auto-poll.** With the HA MQTT integration (`mqtt-hassio.cfg`, `filter-seen = 5`),
+  ebusd gives every message it has *seen* a poll priority of 5 at startup. Messages declared as plain `r` in the CSV
+  only keep being read thanks to that. After `ebusctl reload` (to pick up an edited CSV) the priorities were gone:
+  DHW tank temperature, flow/return temperature and operating mode stayed frozen in HA for 15 h, with no error
+  anywhere. My heating agent read "tank at 46 °C, needs recharge" all night and therefore never blocked the burner.
+  Fixes: restart the ebusd App instead of `reload`, and mark the messages you depend on `r5` in the CSV so they
+  don't rely on auto-poll at all. A "sensor not updated for 30 min" check is worth adding for anything that drives
+  an automation.
+- **BM-2 outdoor temperature declared unsigned.** In the community `35..bm2.csv`, `outside_temperature` is `UIN`
+  with divisor 10. The first night below 0 °C it read **6552.6 °C** (= −0.9 °C as an unsigned 16-bit value).
+  Changing the type to `SIN` gives the right value (−1.0 °C). Any template trusting this sensor should check
+  it is in a sane range — mine fell back to the weather service, which is why nothing visible broke.
+
 ## Things that turned out to be dead ends on this boiler
 
 - `Hg73` (ionisation current), `Hg74` (fan speed), `Hg06`: always 32768 (= no value) on this firmware,
