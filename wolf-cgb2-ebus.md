@@ -85,7 +85,7 @@ r,,,Pumpspeed,Drehzahl Heizkreispumpe TN 10071,,,5022,005727,value,,UIN,,%,perce
 r,,,Firmware,Firmware Feuerungsautomat TN 410,,,5022,009a01,value,,SIN,100,,
 ```
 
-`ebusctl reload` is enough to load them — no App restart.
+Restart the ebusd App to load them. (`ebusctl reload` also loads them but drops the MQTT auto-poll — see "Two ebusd traps" below.)
 
 Polling loop used (run on the Home Assistant host; container name is install-specific):
 
@@ -269,7 +269,7 @@ Side effects and pitfalls:
   no heating. Change HG13 right after powering the boiler back on.
 - Powering the boiler off for the wiring takes the eBUS down ("signal lost" in ebusd) until it is back on.
 - The burner status was **never polled**: its CSV line was a plain `r`, so Home Assistant showed "Aus" for
-  two days while the burner ran. Changing it to `r9` in `08..hc.csv` + `ebusctl reload` (rescan ~1 min)
+  two days while the burner ran. Changing it to `r9` in `08..hc.csv` + an App restart (not `ebusctl reload`, see below)
   gives a read every 3–6 min. The controller now alerts if the relay is closed and the status shows
   Zuenden/Softstart/Ein for ≥ 3 min (once per block, BOB only).
 
