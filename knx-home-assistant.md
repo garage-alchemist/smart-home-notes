@@ -108,3 +108,22 @@ in the MDT documentation.
 
 Lesson: if a room is cold with its valve already at 100 %, don't raise its setpoint — the fix is warmer
 supply water (heating curve / mixer correction) or hydraulic balancing.
+
+## 9. Dimmers show as plain on/off in HA: the absolute-dimming object isn't linked (MDT AKD)
+
+*Keywords: KNX light no brightness slider, brightness_address, Dimming absolute, DPT 5.001, relative dimming 3.007.*
+
+Of 12 dimmer channels (3 × MDT AKD-0401.02) only 4 offered a brightness slider in HA. The others had only
+**Dimming relative** (DPT 3.007, what wall push-buttons use) and **State of dimming value** linked. HA's
+`brightness_address` needs a group address on the **Dimming absolute** object (DPT 5.001); the state value
+object is read-only and can't be used to set brightness.
+
+Fix: in ETS create one new GA per channel on `DimAbs_n` (object 5 / 37 / 69 / 101 on this device), do a
+**partial download** of each actuator, then in HA add `brightness_address` (the new GA) and
+`brightness_state_address` (the existing "State of dimming value" GA) and reload KNX. Re-importing the
+project into HA (KNX panel home → "Import ETS project") is only documentation; it doesn't create entities.
+The ETS project export in `.storage/knx/knx_project.json` (see §7) lists which objects are linked, which
+makes finding the unlinked `DimAbs` objects a one-script job.
+
+If a channel has no state objects linked (on/off and value), HA works optimistically: changes made at the
+wall switch are not reflected.
