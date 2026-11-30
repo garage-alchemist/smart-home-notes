@@ -353,3 +353,17 @@ Procedure used (one parameter at a time):
 - [haustechnikdialog: Wolf CGB-2-14 taktet 58.800 x in 26.000 Std.](https://www.haustechnikdialog.de/Forum/t/260260/Wolf-CGB-2-14-taktet-58-800-x-in-26-000-Std-)
 - [haustechnikdialog: Wolf CGB2-14 Taktsperre sofort in Softstartphase](https://www.haustechnikdialog.de/Forum/p/2567469)
 - [heizungsforum: Gradientenüberwachung Wolf CGS-2](https://www.heizungsforum.de/threads/gradientenueberwachung-wolf-cgs-2-20-160l.14423/)
+
+## E1 "burner blocked" (BOB) vs hot-water charging — observed behaviour (30/11)
+
+*Keywords: Wolf CGB-2 HG13 Brennerblockierung, E1 Bloc brû., Warmwasser, Betrieb_ohne_Brenner.*
+
+With HG13 set to "burner block" (screen "Bloc brû.", eBUS value 5), closing E1:
+- does **not** stop a hot-water charge that is already burning: the boiler finishes it (7 min here) and only
+  then shows `Brennerstatus = Betrieb_ohne_Brenner`;
+- **does** prevent a charge requested *during* the block: `Betriebsart = Warmwasser` but the burner stays off
+  (tank at 31.5 °C after a bath) until E1 opens again.
+
+So whatever drives E1 must watch the boiler mode, not only the tank sensor (which is polled every few minutes
+and lags a big draw): never start a block while `hc Betriebsart` is `Warmwasser`, and release an ongoing block
+as soon as it switches to `Warmwasser`. `Warmwassernachlauf` (post-circulation, burner off) is fine to block.
