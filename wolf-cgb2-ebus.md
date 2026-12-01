@@ -373,3 +373,10 @@ as soon as it switches to `Warmwasser`. `Warmwassernachlauf` (post-circulation, 
 13 min, which triggered a false alarm. Confirm with a fast signal: a template `binary_sensor` on
 flow − return > 4 K (`delay_off: 2 min`). It reads about 0 K when the burner is off and +10…37 K when it burns, and
 it refreshes about every 30 s. Alarm only if both agree. If the ΔT sensor is unavailable, fall back to `Brennerstatus` alone.
+
+**Use the boiler's own hot-water request, not a tank-temperature margin.** The boiler switches to
+`Betriebsart = Warmwasser` even while E1 blocks the burner. That request is enough to release the block, so
+there's no need to release early "because the tank is close to its trigger". An early-release margin of 1 K cost
+about 1.5 h of blocking per day here: the tank drifts very slowly near the threshold (43.0 → 42.2 °C in 1.5 h).
+Keep a temperature safety net 2 K *below* the trigger in case a poll misses the request (`Betriebsart` is only
+polled every ~9 min), and fall back to the old margin only if `Betriebsart` is unreadable.
