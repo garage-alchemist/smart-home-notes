@@ -368,11 +368,12 @@ So whatever drives E1 must watch the boiler mode, not only the tank sensor (whic
 and lags a big draw): never start a block while `hc Betriebsart` is `Warmwasser`, and release an ongoing block
 as soon as it switches to `Warmwasser`. `Warmwassernachlauf` (post-circulation, burner off) is fine to block.
 
-**Don't trust `Brennerstatus` alone for a "burner still on during the block" alarm.** ebusd polls it only every
-~8–9 min, and one failed poll (`ERR: arbitration lost`) left an `Ein` from before the block on screen for
-13 min, which triggered a false alarm. Confirm with a fast signal: a template `binary_sensor` on
-flow − return > 4 K (`delay_off: 2 min`). It reads about 0 K when the burner is off and +10…37 K when it burns, and
-it refreshes about every 30 s. Alarm only if both agree. If the ΔT sensor is unavailable, fall back to `Brennerstatus` alone.
+**Don't fire a "burner still on during the block" alarm in the first minutes.** ebusd polls `Brennerstatus` only
+every ~8–9 min, and flow/return temperatures at the same pace, so a flow − return ΔT sensor is no fresher. At the
+start of a block, both still show the burner from just before the block: a stale `Ein` stayed on screen 5–13 min
+(one failed poll, `ERR: arbitration lost`), which gave two false alarms. Require the burner to be seen on for
+**12 min** after the relay closes, so that at least one fresh reading has come in. Keep the ΔT as a second
+condition: alarm only if the ΔT isn't "off". Check the real poll cadence in the history before calling a sensor "fast".
 
 **Use the boiler's own hot-water request, not a tank-temperature margin.** The boiler switches to
 `Betriebsart = Warmwasser` even while E1 blocks the burner. That request is enough to release the block, so
