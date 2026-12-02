@@ -140,8 +140,9 @@ Replacement in HA:
 - an `input_boolean` (on = Day);
 - a `knx: expose:` of `type: binary` on that address. It sends on every state change and, with `respond_to_read`
   (default `true`), answers the devices' read requests after a restart;
-- an automation: Day at 06:00, Night at 21:00, plus a `homeassistant` start trigger that sets the right value
-  for the current time.
+- an automation that follows the real night: Night when `sun.sun` goes `below_horizon`, Day when it goes
+  `above_horizon`. A `homeassistant` start trigger sets the right value after a restart. The old controller
+  used a fixed 21:00, which is hours after dark in winter.
 
 The group monitor (`knx/group_monitor_info` over the WebSocket API) shows the outgoing write right away. The
 telegram database on disk is only flushed later.
