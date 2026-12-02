@@ -127,3 +127,21 @@ makes finding the unlinked `DimAbs` objects a one-script job.
 
 If a channel has no state objects linked (on/off and value), HA works optimistically: changes made at the
 wall switch are not reflected.
+
+## 10. A central Day/Night object goes silent when the old controller is removed
+
+MDT push buttons and dimmers often listen to one central "Day/Night" group address (DPT 1.002, **Day = 1 /
+Night = 0**). It dims their LEDs and displays and switches them to night behaviour. Here only the previous
+controller wrote it. After the migration, the telegram log showed **no write at all** on that address for 10 days,
+only a few unanswered `GroupValueRead`s from devices restarting after an ETS download. So every device stayed
+on whatever value it last received. The old scenario draft even had the polarity backwards (it sent 1 for Night).
+
+Replacement in HA:
+- an `input_boolean` (on = Day);
+- a `knx: expose:` of `type: binary` on that address. It sends on every state change and, with `respond_to_read`
+  (default `true`), answers the devices' read requests after a restart;
+- an automation: Day at 06:00, Night at 21:00, plus a `homeassistant` start trigger that sets the right value
+  for the current time.
+
+The group monitor (`knx/group_monitor_info` over the WebSocket API) shows the outgoing write right away. The
+telegram database on disk is only flushed later.
