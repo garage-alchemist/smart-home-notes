@@ -79,3 +79,13 @@ collapse instead of fading. Watch for `unavailable` instead: alert after 6 h, pl
 reminder while it lasts (the daily trigger also covers a sensor that was already offline when the
 automation was created). Over 30 days none of the three Shelly sensors had gone `unavailable` in
 normal operation, so this does not produce false alerts.
+
+## A sleep mat sends last night's data only when you get out of bed
+
+An under-mattress sleep sensor (via its HA integration) uploads the night's summary at the moment you leave
+the bed. A "good morning" summary triggered by the same "out of bed" event read the sensors 17 s before the
+new night arrived, so it reported the previous night (5 h 54 / score 62 instead of ~7 h / 89). Fix: when the
+trigger fires, hold the summary and re-check every minute. Send it as soon as any of the sleep sensors has a
+`last_changed` at or after the get-up time minus 15 min. Check all of them: a score identical to the previous
+night doesn't change its `last_changed`. After 10 min without fresh data, send the summary without the sleep
+part rather than with stale figures.
