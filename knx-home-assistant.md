@@ -140,8 +140,9 @@ Replacement in HA:
 - an `input_boolean` (on = Day);
 - a `knx: expose:` of `type: binary` on that address. It sends on every state change and, with `respond_to_read`
   (default `true`), answers the devices' read requests after a restart;
-- an automation that follows the real night: Night when `sun.sun` goes `below_horizon`, Day when it goes
-  `above_horizon`. A `homeassistant` start trigger sets the right value after a restart. The old controller
+- an automation that follows when it's actually dark: Night when the `sun.sun` `elevation` attribute drops
+  below −6° (civil dusk, ~40 min after sunset in winter), Day when it rises above −6° (civil dawn). Use two
+  `numeric_state` triggers on that attribute. Sunset itself felt too early, as it's still light outside. A `homeassistant` start trigger sets the right value after a restart. The old controller
   used a fixed 21:00, which is hours after dark in winter.
 
 The group monitor (`knx/group_monitor_info` over the WebSocket API) shows the outgoing write right away. The
