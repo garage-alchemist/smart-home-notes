@@ -41,6 +41,11 @@ Lessons from backtests:
 - In mild weather (8–11 °C outside) an open window only costs 0.3–0.5 °C/h — fast thresholds miss it.
   Added a slow signature: −0.5 °C in 60 min with valve ≥ 20 %.
 - "Closed again" = the room **rises** 0.3 °C from its minimum; a plateau proves nothing (warm slab).
+  Measure that rise on the sensor's full history, not only at the controller's own cycles. A
+  20-minute loop saw 20.8 → 20.9 °C and kept heating off for 3 h, with two false voice reminders. The
+  history showed a dip to 20.6 °C one minute after detection and 21.0 °C forty minutes later. With
+  the full history (`/api/history/period`, `significant_changes_only=0`), heating comes back at the
+  first cycle after the real rise. Replayed on 9 detections: only the two missed closures change.
 - Some windows are physically undetectable this way (room stable at setpoint, valve open). Only contacts
   would see them.
 - **Showers fool it.** Steam pushes a bathroom sensor up by ~1 °C (21.3 → 22.3 °C in 12 min); the decay
