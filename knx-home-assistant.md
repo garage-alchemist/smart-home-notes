@@ -145,5 +145,10 @@ Replacement in HA:
   `numeric_state` triggers on that attribute. Sunset itself felt too early, as it's still light outside. A `homeassistant` start trigger sets the right value after a restart. The old controller
   used a fixed 21:00, which is hours after dark in winter.
 
+Update: in practice "Day" turns the push buttons' LEDs and backlight fully on, which is unwanted here. The
+automation was removed and the address is held on **Night** permanently. The `input_boolean` stays off and the
+expose remains, so devices still get Night when they read the address after a restart. Check what "Day"
+actually does on your devices before automating it.
+
 The group monitor (`knx/group_monitor_info` over the WebSocket API) shows the outgoing write right away. The
 telegram database on disk is only flushed later.
