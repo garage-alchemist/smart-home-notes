@@ -89,3 +89,17 @@ trigger fires, hold the summary and re-check every minute. Send it as soon as an
 `last_changed` at or after the get-up time minus 15 min. Check all of them: a score identical to the previous
 night doesn't change its `last_changed`. After 10 min without fresh data, send the summary without the sleep
 part rather than with stale figures.
+
+## A tablet that never leaves the house makes you "home" all day
+
+A person in HA followed three GPS trackers: the phone, a tablet and an old phone. With several GPS trackers,
+the person takes the state of the one that **reported most recently**. The phone reported "away" at 08:32
+and then stayed quiet; the tablet, still on the living-room table, sent a "home" fix at 14:12, 14:27,
+15:08… and every time the person (and the house occupancy sensor built on it) flipped back to "home" while
+nobody was there. When the phone did report "away" at 15:23, the tablet answered "home" one minute later.
+Fix: only attach devices that travel with you. A tracker that stopped updating weeks ago is harmless (its
+old fix never wins) but useless; check that its companion app still has background location.
+
+Same day, a second false return: the occupancy template used living-room noise > 50 dB, excluding the
+robot vacuum only while `cleaning`. Between passes the robot is `returning` to its dock (60 dB measured),
+which the template did not exclude. Excluding everything except `docked` covers it.
