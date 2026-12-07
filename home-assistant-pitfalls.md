@@ -102,4 +102,4 @@ old fix never wins) but useless; check that its companion app still has backgrou
 
 Same day, a second false return: the occupancy template used living-room noise > 50 dB, excluding the
 robot vacuum only while `cleaning`. Between passes the robot is `returning` to its dock (60 dB measured),
-which the template did not exclude. Excluding everything except `docked` covers it.
+which the template did not exclude, and the dock emptying the dustbin is just as loud. The fix ignores noise while the robot is `cleaning`, `returning` or `paused`, or while the dock is doing anything other than `idle`.
