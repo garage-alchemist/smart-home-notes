@@ -152,3 +152,20 @@ actually does on your devices before automating it.
 
 The group monitor (`knx/group_monitor_info` over the WebSocket API) shows the outgoing write right away. The
 telegram database on disk is only flushed later.
+
+## 11. Heating channels nobody looks at: corridors with an internal setpoint
+
+Reading the ETS project (§7) for "which heated areas does HA actually control" turned up three channels
+the HA climate entities never covered: a first-floor corridor, a dressing room and a second-floor hall.
+The corridor and the dressing have their actual temperature and valve status on the bus, but **no setpoint
+object is linked to a group address**, so their setpoint lives inside the MDT heating actuator and HA can
+neither read nor change it. Their valves stayed at 0 % from October to December, even at 20.3 °C indoors
+and −4 °C outside, so the internal comfort setpoint is probably 20 °C or lower. They hold 20.6–21 °C from
+the neighbouring rooms. The second-floor hall channel has only its mode object linked: no temperature
+input, so the actuator has nothing to regulate on.
+
+Monitoring them needs no ETS change for the first two: read-only sensors, plus an alert if one stays
+below 19 °C for 2 h or if a valve ever opens (a sign the actuator's parameters changed). For the hall,
+several MDT "Push Button Lite … with temperature sensor" in the same areas have their temperature object
+disabled: enabling it on the nearest button and linking it to the channel's actual-temperature input
+(plus a GA on the valve status) gives both monitoring and real regulation.
