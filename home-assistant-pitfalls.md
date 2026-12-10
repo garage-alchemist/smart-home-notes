@@ -103,3 +103,11 @@ old fix never wins) but useless; check that its companion app still has backgrou
 Same day, a second false return: the occupancy template used living-room noise > 50 dB, excluding the
 robot vacuum only while `cleaning`. Between passes the robot is `returning` to its dock (60 dB measured),
 which the template did not exclude, and the dock emptying the dustbin is just as loud. The fix ignores noise while the robot is `cleaning`, `returning` or `paused`, or while the dock is doing anything other than `idle`.
+
+## A gas export labelled "kWh" that is really m³
+
+The hourly gas profile downloaded from the supplier's customer portal says "Measure unit: kWh" in its
+header, but the values are cubic metres: 5–7 per winter day, which matches burner hours × ~0.6 m³/h
+(in kWh it would be ~11× more for a 150 m² house in December). The file also uses dd/mm/yyyy dates,
+decimal commas and local time. The importer now refuses any file with an hourly value above 5, so a
+real kWh export can't be summed as m³ by mistake.
