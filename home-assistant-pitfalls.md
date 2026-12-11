@@ -104,6 +104,16 @@ Same day, a second false return: the occupancy template used living-room noise >
 robot vacuum only while `cleaning`. Between passes the robot is `returning` to its dock (60 dB measured),
 which the template did not exclude, and the dock emptying the dustbin is just as loud. The fix ignores noise while the robot is `cleaning`, `returning` or `paused`, or while the dock is doing anything other than `idle`.
 
+That fix still leaked four days later. Two gaps:
+- When the robot docks, it is `docked` with the dock still `idle` for about one second before the dock starts emptying the dustbin. The noise sensor only refreshes every ~6 minutes, so it still showed the 54 dB recorded during cleaning, and the template fired.
+- The robot's one-second `error` state was not excluded either, which restarted the 20-minute `delay_off`.
+
+Rule: an exclusion that filters a slowly sampled sensor must last at least as long as that sensor's refresh interval. Noise now counts only if neither the robot nor the dock has changed state for more than 12 minutes (two fresh samples):
+
+```jinja
+and as_timestamp(now()) - as_timestamp(states.vacuum.x.last_changed | default(0), 0) > 720
+```
+
 ## A gas export labelled "kWh" that is really m³
 
 The hourly gas profile downloaded from the supplier's customer portal says "Measure unit: kWh" in its
