@@ -61,3 +61,11 @@ Lessons from backtests:
   morning bedroom airings are kept. Trade-off: a real window opened in a room that is *above*
   setpoint is not cut on the first trigger, but the agent re-checks every cycle and catches it
   once the room falls 0.3 °C below setpoint.
+- **A flat temperature proves nothing either way.** A slow bathroom, closed after a short airing, sat at
+  20.5–20.7 °C for 3 h with the valve shut and never rose the 0.3 °C needed to end the suspension. The
+  obvious rule, "no new minimum for 45 min = window closed", had already failed once: a bedroom with
+  its window open all day stayed flat (20.0 → 19.9 → 20.1 °C) because the warm screed compensates.
+  With temperature alone the two cases look identical. Fix: an actionable "Window closed" button on
+  the suspension and reminder notifications. The `mobile_app_notification_action` event triggers an
+  automation that writes `<entity_id>|<epoch>` to an `input_text`. The agent polls it every minute and
+  restores the setpoint immediately, ignoring a confirmation older than the current suspension.
