@@ -121,3 +121,19 @@ header, but the values are cubic metres: 5–7 per winter day, which matches bur
 (in kWh it would be ~11× more for a 150 m² house in December). The file also uses dd/mm/yyyy dates,
 decimal commas and local time. The importer now refuses any file with an hourly value above 5, so a
 real kWh export can't be summed as m³ by mistake.
+
+## UniFi Network integration stuck in "setup error" after a controller update
+
+All ~40 UniFi Network entities (gateway, access points, client count) went `unavailable` after a Home Assistant restart and stayed that way for a month, with no notification. A reload did not help. The traceback was:
+
+```
+hub.initialize -> self.api.sites[self.config.entry.unique_id] -> KeyError: '<old site id>'
+```
+
+The login worked: the controller simply no longer had a site with that ID. Listing `/proxy/network/api/self/sites` with the integration's own account showed the same `default` site, but its `_id` was now in UUID format instead of the old 24-hex ObjectId. HA keeps the site `_id` as the config entry's `unique_id`, so it was looking up a site that no longer existed.
+
+Fix: stop HA, replace the config entry's `unique_id` in `.storage/core.config_entries` with the new `_id`, then start HA. Entity IDs are unchanged, so dashboards keep working, which deleting and re-adding the integration does not guarantee.
+
+A UniFi account with the `readonly` role is enough for the sensors and trackers.
+
+Lesson: an integration stuck in `setup_error` only shows on the Integrations page. Check it after every restart, or alert on it.
