@@ -135,3 +135,24 @@ heat pump circulation pump watts, VMC/MVHR power, time-of-use EV charging share.
   median 315 vs 319 W. **Both high-efficiency pumps together ≈ 5–10 W.** The remaining ~200 W is
   elsewhere (network/IT, fridge, standby loads) — next step is a breaker-by-breaker night test.
 - Pitfall: the gas operator's **hourly** export labels the unit "kWh" but the values are **m³** (they sum to the daily m³ export).
+
+## Overnight charge ramp on a stale state of charge (Dec 2026)
+
+The agent picks the *lowest* current that still finishes the charge before the end of the off-peak window:
+`amps = (target − SoC) × battery / efficiency / (kW per amp × hours left)`, recomputed every 20 min.
+
+With the MG polled only once a day (to spare its 12 V battery, see above), the SoC stayed at the
+evening value (60 %) all night. Each cycle had less time left for the "same" 28 kWh, so the ramp climbed
+8 → 9 → … → 16 A, and the "target unreachable, you'll be at ~97 %" warning fired at 01:00 — while the
+charger delivered 29 kWh and finished at 05:06. Harmless only because the charger's household power cap
+(7 kW) never let the 16 A through.
+
+Fix: between two car readings, advance the SoC with the charger's **cumulative energy meter** (local MQTT,
+reliable — unlike the cloud power value):
+
+```
+SoC_est = SoC_read + (E_meter_now − E_meter_at_that_reading) × 0.90 / battery_kWh × 100   (capped at 100)
+```
+
+The reference resets whenever the car reports a new reading (value or `last_updated` changes). After an
+agent restart the reference starts "now", so the estimate can only be too low, never too high.
