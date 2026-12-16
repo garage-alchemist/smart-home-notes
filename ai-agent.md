@@ -53,3 +53,15 @@ What we learned running it:
   not just setpoints — decisions improved a lot.
 - Keep anything safety- or comfort-critical as deterministic code, not as a prompt instruction.
 - Log to a file you own; the system journal may be truncated by updates.
+
+## Moving the agent from Claude Haiku 4.5 to Haiku 5.5 (Dec 2026)
+
+Same decisions on the live house state (3 runs each), ~2.2 s instead of ~7.3 s per cycle, and about 10× cheaper per call (~$0.0011 vs ~$0.0108 with a ~7–9k-token prompt and a forced tool call) — roughly $23 → $2.5 per month at one cycle every 20 min. Haiku 5.5 counts ~25–30 % more input tokens for the same text, which the price cut more than absorbs.
+
+What had to change:
+- **Drop `temperature`** (and `top_p`/`top_k`): Haiku 5.5 rejects them.
+- **Raise `max_tokens` on free-text calls**: adaptive thinking is on by default and counts against `max_tokens`. The morning summary used ~1,250 output tokens; the old 400 limit would have truncated it. The forced `tool_choice` decision call produces no thinking block and stays at 1,024.
+- **Handle `stop_reason: "refusal"`** (empty content, no server-side fallback): log it and run the cycle without an LLM decision, guard-rails still active.
+- Read text with a filter on block type (`b.type == "text"`), since a `thinking` block now comes first.
+
+Also added: a weekly check of the Models API (`client.models.list()`) that notifies once when a Haiku newer than the configured model appears, and alerts if the configured model disappears from the list. Prices are not in the API, so the notification is a prompt to check the pricing page.
