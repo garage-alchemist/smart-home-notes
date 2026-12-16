@@ -156,3 +156,13 @@ SoC_est = SoC_read + (E_meter_now − E_meter_at_that_reading) × 0.90 / battery
 
 The reference resets whenever the car reports a new reading (value or `last_updated` changes). After an
 agent restart the reference starts "now", so the estimate can only be too low, never too high.
+
+## Smappee EV integration goes unavailable after the Dec 15 2026 API change
+
+On 15 December 2026 (~11:30 CET) Smappee moved the dashboard login from `/dashapi/login` to `/api/v10/login`. With the community `smappee_ev` integration 2026.10.x, every cloud-backed entity (charging mode, current, start/pause buttons, LED) went `unavailable`, and the log showed `Dashboard refresh failed 404` every ~30 min. MQTT measurements kept flowing for a while.
+
+- Do **not** just reload the integration: after a reload it sits in `setup_retry` and the cached MQTT values (power, energy meter, car state) are lost as well.
+- Fix: update to `smappee_ev` **2026.12.1** (needs HA ≥ 2026.10.0), then restart the HA core. If HACS still lists an older "latest", call `update.install` with `version: 2026.12.1`.
+- The charger keeps its own capacity limit and smart schedule, so charging stays safe while HA is blind — only HA-side current control is lost.
+
+Upstream: myny-git/smappee_ev issues #357 and #360, release 2026.12.1.
