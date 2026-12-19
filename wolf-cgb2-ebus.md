@@ -169,8 +169,12 @@ soft-start or gradient monitoring; a firmware update cannot create flow, so it i
 
 1. HG09 longer (20–30 min) once the stops are normal control stops.
 2. HG39 soft-start 3 → 1 min (some installers report it helps; the effect is installation-dependent).
-3. HG02 back to the factory value for the 14 kW unit (26 %) if it was raised — **installer setting**,
-   do not go below factory without a combustion (CO) check.
+3. HG02 back to the factory value for the 14 kW unit if it was raised — **installer setting**,
+   Wolf warns that changing it can cause faults. **The factory value depends on the manual edition**
+   (natural gas, 14 kW): 26 % in 12/2015 and 04/2018, **21 %** in 05/2024 (DE) and 07/2025 (EN); LPG is 41 %.
+   Output at 80/60 °C: 1.9 kW at the appliance minimum, 3.1 kW (2024 table) to 3.5 kW (2015/2018 table) at 30 %.
+   Do not go below factory without a combustion (CO) check. Not tested here: we run 30 % for an unknown
+   reason and will ask the installer first.
 4. Use input E1 (HG13) to block the burner when the sum of room-valve openings is low —
    reported to cut starts from 2.4/h to 0.4–0.8/h in the same thread.
 
