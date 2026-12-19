@@ -10,7 +10,8 @@ a hot-water charge on the same boiler ran a single 13.5 min flame, so the exchan
 **Working fix since 22/11: block the burner through input E1 on a 45/30 min cadence** → starts per day
 roughly halved (≈ 90 → 40–50) and flames ~2–10× longer, with no measurable comfort loss
 (see "Step 5"). **Since 28/11 E1 is set to "burner block" (BOB)**, so the floor pumps keep running
-during blocks (see "Step 6"). Updated as data comes in.
+during blocks (see "Step 6"). **19/12: first with/without comparison on metered gas** — half the starts, no
+detectable gas difference (see "Step 7"). Updated as data comes in.
 
 ## TL;DR
 
@@ -175,6 +176,10 @@ soft-start or gradient monitoring; a firmware update cannot create flow, so it i
    Output at 80/60 °C: 1.9 kW at the appliance minimum, 3.1 kW (2024 table) to 3.5 kW (2015/2018 table) at 30 %.
    Do not go below factory without a combustion (CO) check. Not tested here: we run 30 % for an unknown
    reason and will ask the installer first.
+   **Other owners:** the real floor may be higher than HG02. Two owners (a CGB-2-14 with HG02 = 20 %, a CGW-2-20
+   with HG02 = 1 %) saw modulation never drop below 26–27 %. A third logged 21–22 % on his CGB-2-14, then 26 % after
+   a service visit fitted the redesigned combustion-chamber lid, with more immediate stops afterwards. So on recent
+   units 30 → 26 % may be all there is to gain. We found no report that measures starts before/after changing HG02.
 4. Use input E1 (HG13) to block the burner when the sum of room-valve openings is low —
    reported to cut starts from 2.4/h to 0.4–0.8/h in the same thread.
 
@@ -282,6 +287,27 @@ what is left in the boiler after a hot-water charge, and the mixer correction is
 Starts/day were already roughly halved by Step 5 (≈ 90–110 → 43–52, partly also colder weather). Gas: not
 measured yet for BOB; Step 5 showed no measurable m³ saving. Results to follow after several days.
 
+## Step 7 — with vs without burner block, on metered gas (interim, 19/12)
+
+Hourly smart-meter gas, whole days; degree-days base 18 °C from Open-Meteo. The first day after each switch is
+left out because of the slab's ~28 h time constant.
+
+| | Without block (15–18/12, 4 days) | With BOB (30/11–13/12, 14 days) |
+|---|---|---|
+| Outdoor mean | 7.0 °C | 2.2 °C |
+| Gas per day | 4.91 m³ | 5.59 m³ |
+| Burner starts per day | 79 | 38 |
+| Burner hours per day | 8.8 | 10.3 |
+
+Fit on the BOB days: m³/day = 2.86 + 0.173 × degree-days (residual 0.52 m³). At equal weather, the days without
+the block used **+3 % ± 17 %** (2 standard errors): no detectable difference. Limits: only 4 days, and milder than nearly
+all the reference days. A second period without the block runs 23–27/12.
+
+An earlier comparison against a November trend suggested BOB cost ~17 % more gas. It does not hold: both periods
+sit above that trend (+8 % with BOB, +13 % without), so the block is not what explains it.
+
+Hot water is about 2 of the 4.9 m³/day here (hourly gas regressed on hot-water charging time), with ~9 tank charges a day.
+
 ## BM-2 "mixer valve" correction is local only (not on eBUS)
 
 On the BM-2 screen "Vanne mélangeuse / Mischer" (key 2, scale −4…+4) each step shifts the mixer-circuit
@@ -351,6 +377,11 @@ Procedure used (one parameter at a time):
 ## Sources
 
 - Wolf CGB-2 installation manual (parameter table HG01–HG61, HG04 power table)
+- HG02 factory values: Wolf manuals [04/2018](https://www.meinhausshop.de/media/pdf/meinhausshop-3063612_201804.pdf),
+  [05/2024](https://www.immotecshop24.de/mediafiles/anleitung_prospekte/wolf/cgb-2-14-2k-20-24-be.pdf)
+- HG02 owner reports: [heizungsforum, CGB-2-14, 2023](https://www.heizungsforum.de/threads/wolf-cgb-2-14-grund-einstellung-optimierung-vorbesitzer-monteur-chaos.27678/),
+  [heizungsforum, CGW-2, 2016](https://www.heizungsforum.de/threads/takten-anstatt-modulieren.7170/),
+  [heiztherme blog, lid change, 2016](https://heiztherme.wordpress.com/page/2/)
 - [Birger90/Wolf-cbg2-ebus-](https://github.com/Birger90/Wolf-cbg2-ebus-) — `hc.csv`, `docs/parameter_vollstaendig.md`, `docs/protokoll.md`
 - [zivillian/ism7mqtt Resources](https://github.com/zivillian/ism7mqtt/tree/main/src/ism7mqtt/Resources)
 - [dktzde/ebusd-configuration-wolf](https://github.com/dktzde/ebusd-configuration-wolf)
